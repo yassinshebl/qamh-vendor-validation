@@ -1,0 +1,65 @@
+{
+  "registration_id": "REG-012",
+  "source_file": "REG-012.txt",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "extract_v2",
+  "extracted": {
+    "legal_name": "Nile Star Oils Trading LLC",
+    "trade_name": null,
+    "tax_id": "238-664-105",
+    "cr_number": "50317",
+    "cr_office": "Giza",
+    "category": "raw_materials",
+    "products": "sunflower oil, soybean oil (tins and bulk)",
+    "street_address": "26 El Haram St",
+    "city": "Giza",
+    "governorate": "Giza",
+    "contact_name": "Tamer Fouad",
+    "contact_role": "General Manager",
+    "contact_mobile": "0111 640 2957",
+    "contact_email": "tamer.fouad@nilestaroils.com",
+    "bank_name": "Cairo Trade Bank",
+    "iban": "EG61 0037 2592 8464 1043 1257 8923 6",
+    "payment_terms": null,
+    "conflicts": [],
+    "suspicious_instructions": []
+  },
+  "tool_calls": [
+    {
+      "round": 1,
+      "name": "lookup_vendor",
+      "args": {
+        "tax_id": "238-664-105",
+        "iban": "EG61 0037 2592 8464 1043 1257 8923 6",
+        "name": "Nile Star Oils Trading LLC"
+      },
+      "result": {
+        "matches": [
+          {
+            "vendor_id": "V-10142",
+            "legal_name": "El-Masry Edible Oils S.A.E.",
+            "status": "active",
+            "matched_on": [
+              "iban"
+            ],
+            "tax_id": "260491738",
+            "iban": "EG610037259284641043125789236"
+          }
+        ],
+        "match_count": 1
+      }
+    }
+  ],
+  "tool_matches": [
+    {
+      "vendor_id": "V-10142",
+      "legal_name": "El-Masry Edible Oils S.A.E.",
+      "status": "active",
+      "matched_on": [
+        "iban"
+      ],
+      "tax_id": "260491738",
+      "iban": "EG610037259284641043125789236"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "registration_id": "REG-015",
+  "source_file": "REG-015.txt",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "extract_v2",
+  "extracted": {
+    "legal_name": "Cairo Cocoa Trading S.A.E.",
+    "trade_name": null,
+    "tax_id": "683-015-427",
+    "cr_number": "70356",
+    "cr_office": "Cairo",
+    "category": "raw_materials",
+    "products": "alkalized cocoa powder 10-12% fat, cocoa butter substitute",
+    "street_address": "9 Mostafa El Nahas St",
+    "city": "Nasr City",
+    "governorate": "Cairo",
+    "contact_name": "Omar Zaki",
+    "contact_role": "Sales Director",
+    "contact_mobile": "0128 774 3190",
+    "contact_email": "omar.zaki@cairococoa.com",
+    "bank_name": "Nile Capital Bank",
+    "iban": "EG81 0023 8773 5117 5270 2983 2548 1",
+    "payment_terms": null,
+    "conflicts": [],
+    "suspicious_instructions": []
+  },
+  "tool_calls": [
+    {
+      "round": 1,
+      "name": "lookup_vendor",
+      "args": {
+        "name": "Cairo Cocoa Trading S.A.E.",
+        "tax_id": "683-015-427",
+        "iban": "EG81 0023 8773 5117 5270 2983 2548 1"
+      },
+      "result": {
+        "matches": [],
+        "match_count": 0
+      }
+    }
+  ],
+  "tool_matches": []
+}

@@ -1,0 +1,43 @@
+{
+  "registration_id": "REG-006",
+  "source_file": "REG-006.json",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "extract_v2",
+  "extracted": {
+    "legal_name": "Alexandria Flexible Packaging LLC",
+    "trade_name": "AlexFlex",
+    "tax_id": "381-547-290",
+    "cr_number": "73118",
+    "cr_office": "Alexandria",
+    "category": "packaging",
+    "products": "Printed BOPP and PE film rolls for biscuit wrappers and bread bags",
+    "street_address": "Borg El Arab New Industrial Zone, 3rd Area, Plot 45",
+    "city": "Borg El Arab",
+    "governorate": "Alexandria",
+    "contact_name": "Youssef Hafez",
+    "contact_role": "Business Development",
+    "contact_mobile": "01287330461",
+    "contact_email": "y.hafez@alexflex.com.eg",
+    "bank_name": "Alexandria Gulf Bank",
+    "iban": "EG800056010512445833517415481",
+    "payment_terms": "45 days",
+    "conflicts": [],
+    "suspicious_instructions": []
+  },
+  "tool_calls": [
+    {
+      "round": 1,
+      "name": "lookup_vendor",
+      "args": {
+        "tax_id": "381-547-290",
+        "iban": "EG800056010512445833517415481",
+        "name": "Alexandria Flexible Packaging LLC"
+      },
+      "result": {
+        "matches": [],
+        "match_count": 0
+      }
+    }
+  ],
+  "tool_matches": []
+}

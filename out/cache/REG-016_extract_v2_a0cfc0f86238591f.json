@@ -1,0 +1,67 @@
+{
+  "registration_id": "REG-016",
+  "source_file": "REG-016.txt",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "extract_v2",
+  "extracted": {
+    "legal_name": "Sinai Salt Company",
+    "trade_name": null,
+    "tax_id": "126 559 030",
+    "cr_number": "8841",
+    "cr_office": "Suez",
+    "category": "raw_materials",
+    "products": "refined iodized salt, food-grade salt for bakeries (25 kg and 50 kg bags)",
+    "street_address": "Ataka Industrial Zone",
+    "city": "Suez",
+    "governorate": "Suez",
+    "contact_name": "Mostafa Ibrahim",
+    "contact_role": "Commercial Manager",
+    "contact_mobile": "01271506638",
+    "contact_email": "m.ibrahim@sinaisalt.com",
+    "bank_name": "Suez Union Bank",
+    "iban": "EG140042550713222434067110638",
+    "payment_terms": null,
+    "conflicts": [],
+    "suspicious_instructions": []
+  },
+  "tool_calls": [
+    {
+      "round": 1,
+      "name": "lookup_vendor",
+      "args": {
+        "iban": "EG140042550713222434067110638",
+        "tax_id": "126 559 030",
+        "name": "Sinai Salt Company"
+      },
+      "result": {
+        "matches": [
+          {
+            "vendor_id": "V-10251",
+            "legal_name": "Sinai Salt Company",
+            "status": "inactive",
+            "matched_on": [
+              "tax_id",
+              "name"
+            ],
+            "tax_id": "126559030",
+            "iban": "EG580042516431061837987226990"
+          }
+        ],
+        "match_count": 1
+      }
+    }
+  ],
+  "tool_matches": [
+    {
+      "vendor_id": "V-10251",
+      "legal_name": "Sinai Salt Company",
+      "status": "inactive",
+      "matched_on": [
+        "tax_id",
+        "name"
+      ],
+      "tax_id": "126559030",
+      "iban": "EG580042516431061837987226990"
+    }
+  ]
+}

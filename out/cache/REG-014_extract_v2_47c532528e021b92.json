@@ -1,0 +1,43 @@
+{
+  "registration_id": "REG-014",
+  "source_file": "REG-014.json",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "extract_v2",
+  "extracted": {
+    "legal_name": "El-Nour Bakery Ingredients",
+    "trade_name": null,
+    "tax_id": "318402557",
+    "cr_number": "48213",
+    "cr_office": "10th of Ramadan",
+    "category": "raw_materials",
+    "products": "Raw materials - bread improvers and yeast",
+    "street_address": null,
+    "city": "10th of Ramadan City",
+    "governorate": "Sharqia",
+    "contact_name": "Mahmoud Fathy",
+    "contact_role": null,
+    "contact_mobile": "+201004823391",
+    "contact_email": "m.fathy@elnour-ingredients.com",
+    "bank_name": "Delta Commercial Bank",
+    "iban": "EG170011026367317787781142803",
+    "payment_terms": null,
+    "conflicts": [],
+    "suspicious_instructions": []
+  },
+  "tool_calls": [
+    {
+      "round": 1,
+      "name": "lookup_vendor",
+      "args": {
+        "tax_id": "318402557",
+        "name": "El-Nour Bakery Ingredients",
+        "iban": "EG170011026367317787781142803"
+      },
+      "result": {
+        "matches": [],
+        "match_count": 0
+      }
+    }
+  ],
+  "tool_matches": []
+}

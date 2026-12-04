@@ -1,0 +1,67 @@
+{
+  "registration_id": "REG-008",
+  "source_file": "REG-008.txt",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "extract_v2",
+  "extracted": {
+    "legal_name": "Golden Seal Packaging Co.",
+    "trade_name": "GS Pack",
+    "tax_id": "157-304-826",
+    "cr_number": "39021",
+    "cr_office": "6th of October",
+    "category": "packaging",
+    "products": "folding cartons, shelf-ready trays, self-adhesive labels",
+    "street_address": "2nd Industrial Zone, Plot 118",
+    "city": "6th of October",
+    "governorate": "Giza",
+    "contact_name": "Waleed Shehata",
+    "contact_role": "Commercial Manager",
+    "contact_mobile": "0122 914 6052",
+    "contact_email": "sales@gspack-eg.com",
+    "bank_name": "Misr Heritage Bank",
+    "iban": "EG530068687802527651563829579",
+    "payment_terms": null,
+    "conflicts": [],
+    "suspicious_instructions": []
+  },
+  "tool_calls": [
+    {
+      "round": 1,
+      "name": "lookup_vendor",
+      "args": {
+        "tax_id": "157-304-826",
+        "iban": "EG530068687802527651563829579",
+        "name": "Golden Seal Packaging Co."
+      },
+      "result": {
+        "matches": [
+          {
+            "vendor_id": "V-10088",
+            "legal_name": "Golden Seal Packaging LLC",
+            "status": "blocked",
+            "matched_on": [
+              "tax_id",
+              "name"
+            ],
+            "tax_id": "157304826",
+            "iban": "EG820068885796763466608768411"
+          }
+        ],
+        "match_count": 1
+      }
+    }
+  ],
+  "tool_matches": [
+    {
+      "vendor_id": "V-10088",
+      "legal_name": "Golden Seal Packaging LLC",
+      "status": "blocked",
+      "matched_on": [
+        "tax_id",
+        "name"
+      ],
+      "tax_id": "157304826",
+      "iban": "EG820068885796763466608768411"
+    }
+  ]
+}

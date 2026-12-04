@@ -1,0 +1,67 @@
+{
+  "registration_id": "REG-004",
+  "source_file": "REG-004.txt",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "extract_v2",
+  "extracted": {
+    "legal_name": "Delta Flour Mills Co.",
+    "trade_name": null,
+    "tax_id": "204-118-375",
+    "cr_number": "12907",
+    "cr_office": "Tanta",
+    "category": "raw_materials",
+    "products": "wheat flour 72% and 82% extraction in 50 kg bags",
+    "street_address": "Head office: Tanta, Gharbia",
+    "city": "Tanta",
+    "governorate": "Gharbia",
+    "contact_name": "Hossam Eldin Barakat",
+    "contact_role": "Key Account Manager",
+    "contact_mobile": "+20 122 750 4418",
+    "contact_email": "h.barakat@deltaflour.com.eg",
+    "bank_name": "Nile Capital Bank",
+    "iban": "EG42 0023 6226 2036 9974 1282 1722 6",
+    "payment_terms": null,
+    "conflicts": [],
+    "suspicious_instructions": []
+  },
+  "tool_calls": [
+    {
+      "round": 1,
+      "name": "lookup_vendor",
+      "args": {
+        "iban": "EG42 0023 6226 2036 9974 1282 1722 6",
+        "tax_id": "204-118-375",
+        "name": "Delta Flour Mills Co."
+      },
+      "result": {
+        "matches": [
+          {
+            "vendor_id": "V-10027",
+            "legal_name": "Delta Flour Mills S.A.E.",
+            "status": "active",
+            "matched_on": [
+              "tax_id",
+              "name"
+            ],
+            "tax_id": "204118375",
+            "iban": "EG280011924862730181205680012"
+          }
+        ],
+        "match_count": 1
+      }
+    }
+  ],
+  "tool_matches": [
+    {
+      "vendor_id": "V-10027",
+      "legal_name": "Delta Flour Mills S.A.E.",
+      "status": "active",
+      "matched_on": [
+        "tax_id",
+        "name"
+      ],
+      "tax_id": "204118375",
+      "iban": "EG280011924862730181205680012"
+    }
+  ]
+}
