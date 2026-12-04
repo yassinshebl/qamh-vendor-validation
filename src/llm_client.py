@@ -358,7 +358,7 @@ class LLMClient:
                 step=f"tool_round_{round_idx}",
             )
             call_records.append(log_rec)
-            total_requests += 1
+            total_requests += int(log_rec["attempt"])
             total_input_tokens += log_rec["input_tokens"]
             total_output_tokens += log_rec["output_tokens"]
             total_cost_usd += log_rec["est_cost_usd"]
@@ -450,7 +450,7 @@ class LLMClient:
             step="extract",
         )
         call_records.append(extract_log)
-        total_requests += 1
+        total_requests += int(extract_log["attempt"])
         total_input_tokens += extract_log["input_tokens"]
         total_output_tokens += extract_log["output_tokens"]
         total_cost_usd += extract_log["est_cost_usd"]

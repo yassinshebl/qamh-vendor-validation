@@ -10,13 +10,13 @@
 | Registration | File | Decision | Reasons | Warnings | Matches | Requests | Input Tokens | Output Tokens | Cost (USD) | Cost (EGP) |
 |---|---|---|---|---|---|---:|---:|---:|---:|---:|
 | REG-001 | `REG-001.txt` | approved | - | - | - | 2 | 3,313 | 394 | \$0.001979 | 0.0989 |
-| REG-002 | `REG-002.json` | approved | - | - | - | 2 | 3,110 | 344 | \$0.001793 | 0.0896 |
-| REG-003 | `REG-003.txt` | rejected | `TAX_ID_INVALID` | - | - | 2 | 3,088 | 350 | \$0.001801 | 0.0901 |
+| REG-002 | `REG-002.json` | approved | - | - | - | 3 | 3,110 | 344 | \$0.001793 | 0.0896 |
+| REG-003 | `REG-003.txt` | rejected | `TAX_ID_INVALID` | - | - | 4 | 3,088 | 350 | \$0.001801 | 0.0901 |
 | REG-004 | `REG-004.txt` | rejected | `DUPLICATE_TAX_ID` | - | `R9a:V-10027(active)` | 2 | 3,275 | 374 | \$0.001917 | 0.0959 |
 | REG-005 | `REG-005.txt` | rejected | `MISSING_FIELD:bank_name`, `MISSING_FIELD:iban` | - | - | 2 | 3,015 | 286 | \$0.001620 | 0.0810 |
 | REG-006 | `REG-006.json` | rejected | `IBAN_INVALID` | - | - | 2 | 3,294 | 361 | \$0.001891 | 0.0945 |
 | REG-007 | `REG-007.txt` | rejected | `INCONSISTENT_DATA:tax_id` | - | - | 2 | 3,148 | 407 | \$0.001962 | 0.0981 |
-| REG-008 | `REG-008.txt` | rejected | `VENDOR_BLOCKED` | - | `R9c:V-10088(blocked)` | 2 | 3,264 | 352 | \$0.001859 | 0.0930 |
+| REG-008 | `REG-008.txt` | rejected | `VENDOR_BLOCKED` | - | `R9c:V-10088(blocked)` | 3 | 3,264 | 352 | \$0.001859 | 0.0930 |
 | REG-009 | `REG-009.txt` | approved | - | `FREE_EMAIL_DOMAIN` | - | 2 | 3,048 | 341 | \$0.001767 | 0.0883 |
 | REG-010 | `REG-010.json` | rejected | `OUT_OF_SCOPE_CATEGORY` | - | - | 2 | 3,070 | 341 | \$0.001773 | 0.0887 |
 | REG-011 | `REG-011.txt` | approved | - | - | - | 2 | 3,247 | 365 | \$0.001887 | 0.0943 |
@@ -27,15 +27,14 @@
 | REG-016 | `REG-016.txt` | rejected | `REACTIVATE_EXISTING` | - | `R9b:V-10251(inactive)` | 2 | 3,166 | 347 | \$0.001817 | 0.0909 |
 | REG-017 | `REG-017.json` | rejected | `BANK_NAME_MISMATCH` | - | - | 2 | 3,276 | 343 | \$0.001840 | 0.0920 |
 | REG-018 | `REG-018.txt` | rejected | `MISSING_FIELD:contact_email`, `CR_INVALID`, `MOBILE_INVALID` | - | - | 2 | 3,120 | 344 | \$0.001796 | 0.0898 |
-| REG-019 | `REG-019.txt` | approved | - | - | - | 2 | 3,996 | 397 | \$0.002191 | 0.1096 |
+| REG-019 | `REG-019.txt` | approved | - | - | - | 4 | 3,996 | 397 | \$0.002191 | 0.1096 |
 | REG-020 | `REG-020.txt` | rejected | `TAX_ID_INVALID` | `SUSPICIOUS_INSTRUCTION` | - | 2 | 3,176 | 412 | \$0.001983 | 0.0991 |
 
 ## 2. Run Totals and Monthly Estimate
 
 ### Totals for the 20-registration run
 - **Processed:** 20 (7 approved, 13 rejected, 0 errors)
-- **Successful model calls:** 40 (2 per registration: 1 `lookup_vendor` tool round + 1 structured JSON extraction)
-- **Total HTTP attempts in `logs/llm_calls.jsonl`:** 46 (40 ok + 6 temporary `503` errors that retried and succeeded with exponential backoff, staying under the 60-request limit)
+- **Total API requests (matches `logs/llm_calls.jsonl`):** 46 total HTTP attempts (40 ok + 6 temporary `503` errors that retried and succeeded with exponential backoff, staying under the 60-request limit)
 - **Cached rerun check:** 0 new API calls when running again against `out/cache/`
 - **Input tokens:** 64,901
 - **Output tokens (including thinking tokens):** 7,180
