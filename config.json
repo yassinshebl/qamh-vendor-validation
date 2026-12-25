@@ -4,6 +4,7 @@
   "timeout_seconds": 60,
   "requests_per_minute": 8,
   "max_tool_rounds": 3,
+  "max_requests_per_registration": 3,
   "retry": {
     "max_attempts": 4,
     "backoff_seconds": [2, 4, 8]

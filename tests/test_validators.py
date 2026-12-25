@@ -15,6 +15,9 @@ from src.validators import (
     check_r6b_email,
     check_r6c_free_email,
     check_r7_category,
+    normalize_cr_number,
+    normalize_cr_office,
+    normalize_governorate,
     normalize_iban,
     normalize_mobile,
     normalize_tax_id,
@@ -128,7 +131,19 @@ def run_tests() -> None:
     ]
     assert warnings == ["FREE_EMAIL_DOMAIN"]
 
-    print("All 17 validator test groups passed!")
+    # 18. Normalization strips CR labels, office suffixes, and Governorate suffix in code
+    assert normalize_cr_number("CR 30914") == "30914"
+    assert normalize_cr_number("No. 48213") == "48213"
+    assert normalize_cr_number("#48213") == "48213"
+    assert normalize_cr_number("CR 45A12") == "45A12"
+    assert check_r3_cr("CR 45A12", "Cairo") == ["CR_INVALID"]
+    assert normalize_cr_office("Zagazig Registry Office") == "Zagazig"
+    assert normalize_cr_office("10th of Ramadan Office") == "10th of Ramadan"
+    assert check_r3_cr("CR 30914", "Zagazig Registry Office") == []
+    assert normalize_governorate("Assiut Governorate") == "Assiut"
+    assert normalize_governorate("Kafr El Sheikh Governorate") == "Kafr El Sheikh"
+
+    print("All 18 validator test groups passed!")
 
 
 if __name__ == "__main__":

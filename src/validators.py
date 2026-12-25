@@ -91,11 +91,43 @@ def normalize_tax_id(value: Optional[str]) -> Optional[str]:
 
 
 def normalize_cr_number(value: Optional[str]) -> Optional[str]:
-    """Normalize commercial register number: Arabic-Indic digits and remove spaces."""
+    """Normalize commercial register number: strip label prefixes (CR/No./#), convert Arabic digits, remove spaces."""
     if is_empty(value):
         return None
-    cleaned = to_western_digits(str(value))
+    cleaned = to_western_digits(str(value)).strip()
+    # Remove common label prefixes like "CR", "C.R.", "Commercial Register", "No.", "#"
+    cleaned = re.sub(
+        r"^(?:commercial\s+regist(?:er|ry)|c\.?\s*r\.?)\s*",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(r"^(?:no\.?|number|#)\s*[:\-]?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^[:\-/#\s]+", "", cleaned)
     cleaned = re.sub(r"\s+", "", cleaned)
+    return cleaned if cleaned else None
+
+
+def normalize_cr_office(value: Optional[str]) -> Optional[str]:
+    """Normalize commercial registry office name (strip trailing 'registry office' / 'office' labels)."""
+    if is_empty(value):
+        return None
+    cleaned = re.sub(r"\s+", " ", str(value).strip())
+    cleaned = re.sub(
+        r"\s+(?:commercial\s+)?(?:registry\s+)?office$",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    ).strip()
+    return _CR_OFFICES_LOWER.get(cleaned.lower(), cleaned) if cleaned else None
+
+
+def normalize_governorate(value: Optional[str]) -> Optional[str]:
+    """Normalize governorate name (strip trailing 'Governorate' or 'Gov.' label)."""
+    if is_empty(value):
+        return None
+    cleaned = re.sub(r"\s+", " ", str(value).strip())
+    cleaned = re.sub(r"\s+(?:governorate|gov\.?)$", "", cleaned, flags=re.IGNORECASE).strip()
     return cleaned if cleaned else None
 
 
@@ -159,7 +191,8 @@ def check_r3_cr(cr_number: Optional[str], cr_office: Optional[str]) -> List[str]
             invalid = True
 
     if not is_empty(cr_office):
-        office_key = re.sub(r"\s+", " ", str(cr_office).strip()).lower()
+        norm_office = normalize_cr_office(cr_office)
+        office_key = norm_office.lower() if norm_office else ""
         if office_key not in _CR_OFFICES_LOWER:
             invalid = True
 

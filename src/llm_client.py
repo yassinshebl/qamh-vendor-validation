@@ -107,6 +107,9 @@ class LLMClient:
         self.timeout_seconds: int = int(self.config.get("timeout_seconds", 60))
         self.requests_per_minute: float = float(self.config.get("requests_per_minute", 8))
         self.max_tool_rounds: int = int(self.config.get("max_tool_rounds", 3))
+        self.max_requests_per_registration: int = int(
+            self.config.get("max_requests_per_registration", 3)
+        )
 
         retry_cfg = self.config.get("retry", {})
         self.max_attempts: int = int(retry_cfg.get("max_attempts", 4))
@@ -183,10 +186,16 @@ class LLMClient:
         fn: Callable[[], Any],
         registration_id: str,
         step: str,
+        max_attempts_override: Optional[int] = None,
     ) -> Tuple[Any, Dict[str, Any]]:
         """Execute a single model API call with RPM pacing, retries on 429/5xx, and JSONL logging."""
+        attempts_limit = (
+            max(1, min(self.max_attempts, max_attempts_override))
+            if max_attempts_override is not None
+            else self.max_attempts
+        )
         last_exc: Optional[Exception] = None
-        for attempt in range(1, self.max_attempts + 1):
+        for attempt in range(1, attempts_limit + 1):
             self._pace_request()
             start = time.perf_counter()
             timestamp = datetime.now(CAIRO_TZ).isoformat(timespec="seconds")
@@ -231,7 +240,7 @@ class LLMClient:
                 self._append_log(log_record)
                 last_exc = exc
 
-                if not should_retry or attempt >= self.max_attempts:
+                if not should_retry or attempt >= attempts_limit:
                     raise
 
                 delay_idx = min(attempt - 1, len(self.backoff_seconds) - 1)
@@ -331,8 +340,14 @@ class LLMClient:
         total_cost_usd = 0.0
         total_cost_egp = 0.0
 
-        # Step 1..max_tool_rounds: tool-calling phase (model calls lookup_vendor, our code runs it)
+        # Step 1..max_tool_rounds: tool-calling phase (model calls lookup_vendor, our code runs it).
+        # Reserve at least 1 request for the final structured extraction step so total requests
+        # including retries stay within max_requests_per_registration (default 3).
         for round_idx in range(1, self.max_tool_rounds + 1):
+            remaining_for_tool = self.max_requests_per_registration - total_requests - 1
+            if remaining_for_tool <= 0:
+                break
+
             # Force lookup_vendor on round 1 so every registration is checked via the tool
             tool_mode = "ANY" if round_idx == 1 else "AUTO"
             tool_cfg = types.GenerateContentConfig(
@@ -356,6 +371,7 @@ class LLMClient:
                 ),
                 registration_id=registration_id,
                 step=f"tool_round_{round_idx}",
+                max_attempts_override=remaining_for_tool,
             )
             call_records.append(log_rec)
             total_requests += int(log_rec["attempt"])
@@ -401,53 +417,45 @@ class LLMClient:
                     types.Part.from_function_response(name=fc_name, response=result)
                 )
 
-            # Send tool results back to the model
+            # Send tool results back to the model in the SAME conversation turn,
+            # along with the instruction to emit the final structured JSON.
+            fn_response_parts.append(
+                types.Part.from_text(
+                    text="Now return ONLY the JSON matching the required extraction schema."
+                )
+            )
             contents.append(types.Content(role="user", parts=fn_response_parts))
 
             # After round 1 lookup completes cleanly, proceed directly to structured JSON extraction
-            # to keep total requests per registration at 2 (well within the 60-request budget).
+            # to stay within max_requests_per_registration (3) including any transient retries.
             if round_idx == 1 and tool_calls_log:
                 break
 
-        # Final structured extraction step: returns guaranteed Pydantic schema JSON
+        # Final structured extraction step in the SAME conversation (model sees its own
+        # function_call and the function_response turn). Function calling mode is set to NONE
+        # so the model returns guaranteed Pydantic JSON without triggering extra tool calls.
+        remaining_for_extract = max(1, self.max_requests_per_registration - total_requests)
         extract_cfg = types.GenerateContentConfig(
             system_instruction=system_prompt,
             temperature=0.0,
+            tools=[lookup_tool],
+            tool_config=types.ToolConfig(
+                function_calling_config=types.FunctionCallingConfig(mode="NONE")
+            ),
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
             response_mime_type="application/json",
             response_schema=SupplierExtraction,
         )
 
-        # Provide the tool results as context alongside the original registration so Gemini
-        # accepts response_mime_type="application/json" cleanly without tool-mode conflicts.
-        extract_contents: List[Any] = [
-            types.Content(
-                role="user",
-                parts=[
-                    types.Part.from_text(
-                        text=(
-                            f"Registration ID: {registration_id}\n"
-                            f"Source file: {source_file}\n\n"
-                            f"--- BEGIN REGISTRATION DATA ---\n"
-                            f"{file_content}\n"
-                            f"--- END REGISTRATION DATA ---\n\n"
-                            f"--- VENDOR MASTER LOOKUP RESULTS (FROM lookup_vendor TOOL) ---\n"
-                            f"{json.dumps(tool_calls_log, ensure_ascii=False)}\n"
-                            f"--- END LOOKUP RESULTS ---\n\n"
-                            f"Now return ONLY the JSON matching the required extraction schema."
-                        )
-                    )
-                ],
-            )
-        ]
-
         extract_resp, extract_log = self.call_with_retry(
             fn=lambda: client.models.generate_content(
                 model=self.model,
-                contents=extract_contents,
+                contents=contents,
                 config=extract_cfg,
             ),
             registration_id=registration_id,
             step="extract",
+            max_attempts_override=remaining_for_extract,
         )
         call_records.append(extract_log)
         total_requests += int(extract_log["attempt"])
