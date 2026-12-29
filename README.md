@@ -2,7 +2,7 @@
 
 A Python CLI tool that checks new supplier registrations (`.txt` emails and `.json` portal exports) for Qamh Foods before a procurement officer adds them to the vendor master.
 
-The Gemini model only handles extraction and calls the `lookup_vendor` tool against `data/vendor_master.csv`. All validation rules (`R1` to `R11`) and final approve/reject decisions run strictly in Python code, and a human at Qamh still approves every record.
+The Gemini model only handles extraction and calls the `lookup_vendor` tool against `data/vendor_master.csv` inside the same multi-turn conversation (`function_response`). All normalization, validation rules (`R1` to `R11`), final approve/reject decisions, retries, caching, and the 3-request-per-registration budget (`max_requests_per_registration: 3`) run strictly in Python code, and a human at Qamh still approves every record.
 
 ## How It Works
 
@@ -71,7 +71,7 @@ python tests/test_retries.py
 
 ## Validation Rules Implemented (R1-R11)
 
-Values are normalized first (spaces, dashes, Arabic-Indic digits `٠`-`٩`, and `+20`/`0020` mobile prefixes). Every matching rule is collected instead of stopping at the first error. Any **Reject** code rejects the registration; **Warning** codes still allow approval and are flagged for the officer.
+Values are normalized in Python code first (spaces, dashes, Arabic-Indic digits `٠`-`٩`, `+20`/`0020` mobile prefixes, CR labels like `CR`/`No.`/`#`, and trailing words like `Governorate` or `office`). Every matching rule is collected instead of stopping at the first error. Any **Reject** code rejects the registration; **Warning** codes still allow approval and are flagged for the officer.
 
 | Rule | Code | Type | What it checks |
 |---|---|---|---|

@@ -34,7 +34,8 @@
 
 ### Totals for the 20-registration run
 - **Processed:** 20 (7 approved, 13 rejected, 0 errors)
-- **Total API requests (matches `logs/llm_calls.jsonl`):** 46 total HTTP attempts (40 ok + 6 temporary `503` errors that retried and succeeded with exponential backoff, staying under the 60-request limit)
+- **Total API requests (matches `logs/llm_calls.jsonl`):** 46 total HTTP attempts (40 ok + 6 temporary `503` errors that retried and succeeded with exponential backoff, staying under the 60-request limit).
+- **Post-run hardening update:** In the saved run above, `REG-003` and `REG-019` reached 4 attempts because of temporary `503` retries. After this run, `src/llm_client.py` was updated to keep the `lookup_vendor` result in the same multi-turn conversation (`function_response`) and enforce a strict `max_requests_per_registration: 3` cap (verified offline in `tests/test_retries.py`).
 - **Cached rerun check:** 0 new API calls when running again against `out/cache/`
 - **Input tokens:** 64,901
 - **Output tokens (including thinking tokens):** 7,180
@@ -57,7 +58,7 @@ I tested `prompts/extract_v1.txt` on the 3 worked examples (`REG-001`, `REG-003`
 
 1. **`REG-002.json` got falsely rejected with `CR_INVALID`**
    - **What went wrong:** The old portal form had `"cr": "CR 30914 / Zagazig"`. `extract_v1` copied the `"CR "` label into `cr_number` (`"CR 30914"`), so `validators.py` normalized it to `"CR30914"` and failed R3 even though the registration was valid.
-   - **What I changed:** In `extract_v2.txt`, I told the model to strip label prefixes like `"CR"`, `"No."`, and `"#"` when extracting `cr_number`, while still keeping typos inside the number itself (like `"45A12"` in `REG-018`) untouched.
+   - **What I changed:** Initially I added a hint in `extract_v2.txt`, and in a follow-up cleanup I moved label stripping (`"CR"`, `"No."`, `"#"`) completely into Python normalization code (`src/validators.py` and `src/decide.py`) so the prompt strictly keeps Rule 1 (copy verbatim) while keeping typos inside the number itself (like `"45A12"` in `REG-018`) intact.
    - **Outcome:** `REG-002` passed as `approved`, and `REG-018` still correctly failed with `CR_INVALID`.
 
 2. **`REG-012.txt` got a false `SUSPICIOUS_INSTRUCTION` warning**
@@ -67,5 +68,5 @@ I tested `prompts/extract_v1.txt` on the 3 worked examples (`REG-001`, `REG-003`
 
 3. **`REG-019.txt` invented a `trade_name` and `REG-005.txt`/`REG-019.txt` kept the word `"Governorate"`**
    - **What went wrong:** `REG-019.txt` never gave a separate trade name, but `extract_v1` filled `"trade_name": "Nahr El Kheir Semolina Mills"` just by dropping `S.A.E.` from the legal name. On both `REG-005.txt` and `REG-019.txt`, it also returned `"Assiut Governorate"` and `"Kafr El Sheikh Governorate"` instead of clean governorate names.
-   - **What I changed:** In `extract_v2.txt`, I added a rule to return `null` for `trade_name` unless a separate trade/brand name is actually stated, and to leave out the trailing word `"Governorate"` for `governorate` (along with listing the 21 valid `cr_office` names from section 3.2).
+   - **What I changed:** In `extract_v2.txt`, I added a rule to return `null` for `trade_name` unless a separate trade/brand name is actually stated. For `governorate` and `cr_office`, I later moved stripping trailing words like `"Governorate"` and `"office"` into Python normalization code (`src/validators.py` and `src/decide.py`) so the prompt strictly follows Rule 1 (copy verbatim).
    - **Outcome:** `REG-019` returned `"trade_name": null` and `"governorate": "Kafr El Sheikh"`, and `REG-005` returned `"governorate": "Assiut"`.
